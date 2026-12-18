@@ -1,0 +1,191 @@
+-- Database web SMK Negeri 1 Lumbanjulu (Kelompok 4)
+CREATE DATABASE IF NOT EXISTS db_smkn1lumbanjulu CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE db_smkn1lumbanjulu;
+
+CREATE TABLE pengguna (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  nama VARCHAR(100) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  password VARCHAR(255) NOT NULL,
+  remember_token VARCHAR(100),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE profil_sekolah (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  nama_sekolah VARCHAR(150) NOT NULL,
+  npsn VARCHAR(20),
+  akreditasi VARCHAR(10),
+  sejarah TEXT, visi TEXT, misi TEXT,
+  nama_kepala_sekolah VARCHAR(100),
+  foto_kepala_sekolah VARCHAR(255),
+  sambutan TEXT,
+  struktur_organisasi VARCHAR(255),
+  tugas_tanggung_jawab TEXT,
+  fasilitas TEXT,
+  logo VARCHAR(255),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE program_keahlian (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  nama VARCHAR(150) NOT NULL,
+  deskripsi TEXT,
+  kompetensi TEXT,
+  foto VARCHAR(255),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE guru_tendik (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  nama VARCHAR(100) NOT NULL,
+  nip VARCHAR(30) UNIQUE,
+  jenis ENUM('Guru','Tenaga Kependidikan') NOT NULL,
+  jabatan VARCHAR(100),
+  mata_pelajaran VARCHAR(100),
+  foto VARCHAR(255),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX (nama)
+) ENGINE=InnoDB;
+
+CREATE TABLE berita (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  pengguna_id BIGINT UNSIGNED,
+  judul VARCHAR(200) NOT NULL,
+  slug VARCHAR(220) NOT NULL UNIQUE,
+  isi LONGTEXT NOT NULL,
+  gambar VARCHAR(255) NOT NULL,
+  tanggal DATE NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (pengguna_id) REFERENCES pengguna(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE pengumuman (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  pengguna_id BIGINT UNSIGNED,
+  judul VARCHAR(200) NOT NULL,
+  isi TEXT,
+  lampiran VARCHAR(255) NOT NULL,
+  tanggal DATE NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (pengguna_id) REFERENCES pengguna(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE galeri (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  nama_album VARCHAR(150) NOT NULL,
+  deskripsi TEXT,
+  tanggal DATE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE foto_galeri (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  galeri_id BIGINT UNSIGNED NOT NULL,
+  file_foto VARCHAR(255) NOT NULL,
+  keterangan VARCHAR(200),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (galeri_id) REFERENCES galeri(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE prestasi (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  nama_prestasi VARCHAR(200) NOT NULL,
+  peraih VARCHAR(150),
+  tingkat VARCHAR(50),
+  tahun YEAR,
+  foto VARCHAR(255),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE kontak_sekolah (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  alamat TEXT NOT NULL,
+  telepon VARCHAR(20),
+  email VARCHAR(150),
+  jam_operasional VARCHAR(100),
+  facebook VARCHAR(255), instagram VARCHAR(255), youtube VARCHAR(255),
+  peta_embed TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE informasi_spmb (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tahun_ajaran VARCHAR(9) NOT NULL UNIQUE,
+  tanggal_buka DATE, tanggal_tutup DATE,
+  kuota INT UNSIGNED,
+  jalur TEXT, persyaratan TEXT, informasi TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE pendaftar_spmb (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  nomor_pendaftaran VARCHAR(30) NOT NULL UNIQUE,
+  informasi_spmb_id BIGINT UNSIGNED NOT NULL,
+  program_keahlian_id BIGINT UNSIGNED NOT NULL,
+  nama VARCHAR(100) NOT NULL,
+  nik CHAR(16) NOT NULL,
+  tempat_lahir VARCHAR(100) NOT NULL,
+  tanggal_lahir DATE NOT NULL,
+  jenis_kelamin ENUM('L','P') NOT NULL,
+  alamat TEXT NOT NULL,
+  desa VARCHAR(100), kecamatan VARCHAR(100), kabupaten VARCHAR(100),
+  nama_orang_tua VARCHAR(100) NOT NULL,
+  telepon_orang_tua VARCHAR(20) NOT NULL,
+  asal_sekolah VARCHAR(150) NOT NULL,
+  npsn_asal VARCHAR(20),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE (informasi_spmb_id, nik),
+  FOREIGN KEY (informasi_spmb_id) REFERENCES informasi_spmb(id),
+  FOREIGN KEY (program_keahlian_id) REFERENCES program_keahlian(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE berkas_pendaftar (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  pendaftar_id BIGINT UNSIGNED NOT NULL,
+  jenis_berkas VARCHAR(100) NOT NULL,
+  file_path VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (pendaftar_id) REFERENCES pendaftar_spmb(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Riwayat status: baris terbaru = status saat ini
+CREATE TABLE status_pendaftaran (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  pendaftar_id BIGINT UNSIGNED NOT NULL,
+  pengguna_id BIGINT UNSIGNED,
+  status ENUM('Menunggu verifikasi','Perlu perbaikan','Terverifikasi') NOT NULL DEFAULT 'Menunggu verifikasi',
+  catatan TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (pendaftar_id) REFERENCES pendaftar_spmb(id) ON DELETE CASCADE,
+  FOREIGN KEY (pengguna_id) REFERENCES pengguna(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE hasil_seleksi (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  pendaftar_id BIGINT UNSIGNED NOT NULL UNIQUE,
+  hasil ENUM('Diterima','Tidak diterima') NOT NULL,
+  diumumkan_pada DATETIME,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (pendaftar_id) REFERENCES pendaftar_spmb(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Data awal. Kata sandi admin: admin12345 (ganti setelah login)
+INSERT INTO pengguna (nama,email,password) VALUES ('Administrator','admin@smkn1lumbanjulu.sch.id','$2y$12$YX2vCzASs8VDaKpjF/zAheymodqVhRRbI19SVqbXNTZni9nCV2aiK');
+INSERT INTO profil_sekolah (nama_sekolah) VALUES ('SMK Negeri 1 Lumbanjulu');
+INSERT INTO kontak_sekolah (alamat,telepon,email,jam_operasional) VALUES ('Jln. Lintas Sumatera, Desa Aeknatolu Jaya, Kec. Lumbanjulu, Kab. Toba 22386','081397755682','emailsekolah@smknegeri1lumbanjulu.sch.id','Senin - Jumat, 07.00 - 16.00');
